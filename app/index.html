@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Construction Kit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+ <nav id="side" aria-label="Projects"><button id="gofinds">Finds</button><button id="gomem">Memory</button><button id="golab">Test lab</button><h1>Projects</h1><div id="projs"></div><button id="newp">New project</button><div id="upd" role="status" hidden><p></p><button>Go to download</button></div><p id="state" role="status">Loading …</p></nav>
+ <section id="strip" aria-label="Saved tools">
+  <div id="bar"><input id="q" type="search" placeholder="Search tools" aria-label="Search tools"><select id="kind" aria-label="Category"></select><select id="sview" aria-label="Tool view"><option value="cards">View: cards</option><option value="compact">View: compact</option><option value="list">View: list</option></select><select id="tst" aria-label="Filter by test"><option value="">Test: all</option><option value="new">Not tested yet</option><option value="test">Tested, best first</option><option value="inst">Set up</option></select><span id="count"></span><button id="addt">Add tool</button></div>
+  <div id="tools"></div>
+  <div id="grip" role="separator" aria-orientation="horizontal" aria-label="Height of the tool bar" tabindex="0" title="Drag down to see more tools. Double-click: fully open or closed."></div>
+ </section>
+ <main id="board" aria-label="Whiteboard">
+  <div id="world"><svg id="wires" aria-hidden="true"></svg><button id="edel" hidden>Delete connection</button></div>
+  <div id="empty" hidden><b>Drag a tool here</b>Or ask for a combination in the chat below.</div>
+  <div id="btools"><input id="pname" aria-label="Project name"><button id="note" title="Drag onto the whiteboard or click">Note</button><button id="undo" disabled>Undo</button><button id="gopaint">Draw app sketch</button><button id="gaps">What is missing?</button><button id="build" class="main">Build it</button><button id="copy">Copy as a variant</button><button id="delp">Delete project</button></div>
+  <p id="tip">Drag the dot on the right edge of a card onto another card to connect them.</p>
+  <div id="zoom"><button id="zo" aria-label="Zoom out">−</button><button id="zf">All</button><button id="zi" aria-label="Zoom in">+</button></div>
+ </main>
+ <section id="draw" aria-label="App sketch" hidden>
+   <div id="dtop"><button id="dback">Back to board</button><b id="dttl"></b><small id="dmsg" role="status"></small><small id="dsave"></small><button id="dundo">Undo</button><button id="dredo">Redo</button><button id="dimg">Copy picture</button><button id="dclick">Make it clickable</button><button id="dbuild" class="main">Build it</button></div>
+   <div id="dbar"></div>
+   <div id="dmid"><div id="dkit"><b>Elements</b></div><div id="dstage"><div id="dpaper"><canvas id="dcv" tabindex="0" aria-label="Drawing area"></canvas></div></div>
+    <div id="dsel" hidden><button data-s="edit">Add label</button><button data-s="dup">Duplicate</button><button data-s="top">Bring to front</button><button data-s="del">Delete</button></div>
+    <div id="dnew" hidden><h2>What do you want to design?</h2><p>You can add more pages and change the size later.</p><div></div></div></div>
+   <div id="dfoot"><div id="dpgs"></div><button id="dadd">Add page</button><input id="dpn" maxlength="60" aria-label="Page name"><select id="dfm" aria-label="Page size"></select><button id="dpc">Copy page</button><button id="dpd">Delete page</button><span id="dzoom"><button id="dzo" aria-label="Zoom out">−</button><span id="dzp"></span><button id="dzi" aria-label="Zoom in">+</button><button id="dzf">Fit</button></span></div>
+  </section>
+  <section id="finds" aria-label="Finds" hidden><h2>Finds</h2><p id="fstand"></p><div id="ftabs"></div><div id="flist"></div></section>
+ <section id="memo" aria-label="Memory" hidden><h2>Memory</h2><p>This is what the chat knows about you and your projects. You can change or delete every entry. Do not put passwords here.</p><form id="madd"><textarea id="mnew" aria-label="New entry" placeholder="What should I remember?"></textarea><button class="main">Remember</button></form><div id="mlist"></div></section>
+ <section id="lab" aria-label="Test lab" hidden><h2>Test lab</h2><p>Here you download software without starting it. It is checked for viruses, then you can try it out in a sealed-off window.</p><div id="lstat"></div><form id="lform"><input id="lurl" type="url" required placeholder="https://github.com/…" aria-label="Link to the software"><button class="main" id="lgo">Download and check</button></form><div id="llist" aria-live="polite"></div></section>
+ <section id="chat" aria-label="Chat">
+  <div class="row"><b>Chat</b><select id="model" aria-label="Model"><option value="claude-opus-5-6">Opus 5.6</option><option value="claude-sonnet-5-6">Sonnet 5.6</option><option value="claude-haiku-5-5">Haiku 5.5</option></select><select id="effort" aria-label="Thinking effort"><option value="high">high</option><option value="medium">medium</option><option value="low">low</option></select><button id="login" hidden style="min-height:36px">Sign in</button><button id="big" style="margin-left:auto;min-height:36px">Larger</button><button id="cmin" aria-controls="chat" aria-expanded="true">Minimize</button></div>
+  <div id="log" aria-live="polite"></div>
+  <div id="quick"></div>
+  <form id="form"><textarea id="msg" placeholder="What should happen with the tools on the board?" aria-label="Message"></textarea><button class="main" id="send">Send</button></form>
+ </section>
+</div>
+<dialog id="dlg"></dialog>
+<script src="desktop.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

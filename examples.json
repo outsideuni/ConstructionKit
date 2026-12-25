@@ -1,0 +1,350 @@
+{
+ "format": "construction-kit",
+ "version": 1,
+ "data": {
+  "tools": {
+   "ffmpeg": {
+    "name": "FFmpeg",
+    "kind": "Video",
+    "desc": "Cuts, converts and mixes video and audio files.",
+    "in": "Video, audio",
+    "out": "Video, audio",
+    "license": "LGPL or GPL, depending on the version",
+    "hw": "Runs on the processor",
+    "url": "https://ffmpeg.org"
+   },
+   "whisper": {
+    "name": "Whisper",
+    "kind": "Text",
+    "desc": "Writes down speech with timestamps, great for subtitles.",
+    "in": "Audio, video",
+    "out": "Text with timestamps",
+    "license": "MIT",
+    "hw": "Small models run on the processor",
+    "url": "https://github.com/openai/whisper"
+   },
+   "demucs": {
+    "name": "Demucs",
+    "kind": "Music",
+    "desc": "Splits a song into vocals, drums, bass and everything else.",
+    "in": "Song",
+    "out": "Separate tracks",
+    "license": "MIT",
+    "hw": "Works on the processor, but slowly",
+    "url": "https://github.com/facebookresearch/demucs"
+   },
+   "kokoro": {
+    "name": "Kokoro",
+    "kind": "Voice",
+    "desc": "Small voice model that reads text aloud.",
+    "in": "Text",
+    "out": "Audio",
+    "license": "Apache 2.0",
+    "hw": "Runs on the processor",
+    "hint": "Sounds best in English.",
+    "url": "https://github.com/hexgrad/kokoro"
+   },
+   "remotion": {
+    "name": "Remotion",
+    "kind": "Video",
+    "desc": "Builds videos from code: texts, images, sound and animations are put together.",
+    "in": "Images, video, audio, text",
+    "out": "MP4",
+    "license": "Own license, free for individuals and small companies",
+    "hw": "Runs on the processor",
+    "url": "https://github.com/remotion-dev/remotion"
+   },
+   "hyperframes": {
+    "name": "HyperFrames",
+    "kind": "Video",
+    "desc": "Builds videos from ordinary web page code: titles, subtitles and animations.",
+    "in": "Text, images, video, audio",
+    "out": "MP4, transparent video",
+    "license": "Apache 2.0",
+    "hw": "Runs on the processor",
+    "url": "https://github.com/heygen-com/hyperframes"
+   },
+   "ollama": {
+    "name": "Ollama",
+    "kind": "Agent",
+    "desc": "Runs language models directly on your own PC.",
+    "in": "Text",
+    "out": "Text",
+    "license": "MIT, the models have their own licenses",
+    "hw": "Small models run on the processor, large ones need a strong graphics card",
+    "url": "https://github.com/ollama/ollama"
+   },
+   "playwright": {
+    "name": "Playwright",
+    "kind": "Browser",
+    "desc": "Controls a browser automatically: click, fill in, read, take screenshots.",
+    "in": "Script, web address",
+    "out": "Text, screenshots",
+    "license": "Apache 2.0",
+    "hw": "Runs on the processor",
+    "url": "https://github.com/microsoft/playwright"
+   },
+   "excalidraw": {
+    "name": "Excalidraw",
+    "kind": "Image",
+    "desc": "Ready-made drawing whiteboard that can be built into your own apps.",
+    "in": "Mouse, text",
+    "out": "Drawing as JSON, PNG or SVG",
+    "license": "MIT",
+    "hw": "Runs in the browser",
+    "url": "https://github.com/excalidraw/excalidraw"
+   },
+   "audacity": {
+    "name": "Audacity",
+    "kind": "Sound design",
+    "desc": "Records sound, cuts it and adds effects.",
+    "in": "Audio, microphone",
+    "out": "WAV, MP3 and more",
+    "license": "GPL 3.0, your sounds belong to you",
+    "hw": "Windows, runs on the processor",
+    "url": "https://www.audacityteam.org"
+   },
+   "surge-xt": {
+    "name": "Surge XT",
+    "kind": "Sound design",
+    "desc": "Large synthesizer with many sound generators, effects and ready-made sounds.",
+    "in": "MIDI",
+    "out": "Audio",
+    "license": "GPL 3.0, your sounds belong to you",
+    "hw": "Windows, runs on the processor",
+    "hint": "Runs as a plugin in your music software or on its own.",
+    "url": "https://surge-synthesizer.github.io"
+   },
+   "vital": {
+    "name": "Vital",
+    "kind": "Sound design",
+    "desc": "Wavetable synthesizer that shows you every movement in the sound.",
+    "in": "MIDI, waveform",
+    "out": "Audio",
+    "license": "Basic version is free, source code GPL 3.0",
+    "hw": "Windows, runs on the processor",
+    "hint": "Runs as a plugin in your music software. More ready-made sounds cost money.",
+    "url": "https://vital.audio"
+   },
+   "basic-pitch": {
+    "name": "Basic Pitch",
+    "kind": "Music",
+    "desc": "Turns hummed or played melodies into MIDI notes.",
+    "in": "Audio",
+    "out": "MIDI",
+    "license": "Apache 2.0",
+    "hw": "Runs on the processor",
+    "hint": "Works best with one instrument at a time.",
+    "url": "https://github.com/spotify/basic-pitch"
+   }
+  },
+  "projects": {
+   "example-explainer-video": {
+    "name": "Text to explainer video",
+    "goal": {
+     "in": "a short text",
+     "out": "a finished explainer video as MP4"
+    },
+    "nodes": [
+     {
+      "id": "k1",
+      "x": 60,
+      "y": 130,
+      "type": "tool",
+      "tool": "kokoro",
+      "name": "Kokoro"
+     },
+     {
+      "id": "k2",
+      "x": 380,
+      "y": 40,
+      "type": "tool",
+      "tool": "remotion",
+      "name": "Remotion"
+     },
+     {
+      "id": "k3",
+      "x": 380,
+      "y": 235,
+      "type": "tool",
+      "tool": "hyperframes",
+      "name": "HyperFrames"
+     },
+     {
+      "id": "k4",
+      "x": 700,
+      "y": 130,
+      "type": "tool",
+      "tool": "ffmpeg",
+      "name": "FFmpeg"
+     },
+     {
+      "id": "k5",
+      "x": 60,
+      "y": 390,
+      "type": "note",
+      "text": "Idea: you enter a text. Kokoro reads it aloud, Remotion adds images and captions, FFmpeg turns it into the finished video."
+     },
+     {
+      "id": "k6",
+      "x": 380,
+      "y": 390,
+      "type": "note",
+      "text": "Remotion or HyperFrames: one of the two is enough. HyperFrames works with ordinary web page code."
+     },
+     {
+      "id": "k7",
+      "x": 700,
+      "y": 390,
+      "type": "note",
+      "text": "Catch: Kokoro sounds best in English. Use a different voice for other languages."
+     }
+    ],
+    "edges": [
+     {
+      "id": "e0",
+      "a": "k1",
+      "b": "k2",
+      "label": "voice track"
+     },
+     {
+      "id": "e1",
+      "a": "k1",
+      "b": "k3",
+      "label": "voice track"
+     },
+     {
+      "id": "e2",
+      "a": "k2",
+      "b": "k4",
+      "label": "video"
+     },
+     {
+      "id": "e3",
+      "a": "k3",
+      "b": "k4",
+      "label": "or this video"
+     }
+    ],
+    "chat": []
+   },
+   "example-whiteboard": {
+    "name": "Whiteboard app with Ollama as orchestrator",
+    "goal": {
+     "in": "a task, typed or spoken",
+     "out": "a whiteboard with finished steps"
+    },
+    "nodes": [
+     {
+      "id": "k8",
+      "x": 60,
+      "y": 40,
+      "type": "tool",
+      "tool": "whisper",
+      "name": "Whisper"
+     },
+     {
+      "id": "k9",
+      "x": 60,
+      "y": 235,
+      "type": "tool",
+      "tool": "excalidraw",
+      "name": "Excalidraw"
+     },
+     {
+      "id": "k10",
+      "x": 380,
+      "y": 130,
+      "type": "tool",
+      "tool": "ollama",
+      "name": "Ollama"
+     },
+     {
+      "id": "k11",
+      "x": 700,
+      "y": 40,
+      "type": "tool",
+      "tool": "playwright",
+      "name": "Playwright"
+     },
+     {
+      "id": "k12",
+      "x": 700,
+      "y": 235,
+      "type": "tool",
+      "tool": "kokoro",
+      "name": "Kokoro"
+     },
+     {
+      "id": "k13",
+      "x": 60,
+      "y": 390,
+      "type": "note",
+      "text": "Idea: a whiteboard with cards. Ollama runs on your own PC and is the orchestrator."
+     },
+     {
+      "id": "k14",
+      "x": 380,
+      "y": 390,
+      "type": "note",
+      "text": "The orchestrator reads the board, splits the task into steps and hands each step to the right model or tool."
+     },
+     {
+      "id": "k15",
+      "x": 700,
+      "y": 390,
+      "type": "note",
+      "text": "Catch: without a strong graphics card only small models run smoothly. Start small: one model, two tools."
+     }
+    ],
+    "edges": [
+     {
+      "id": "e0",
+      "a": "k8",
+      "b": "k10",
+      "label": "spoken task"
+     },
+     {
+      "id": "e1",
+      "a": "k9",
+      "b": "k10",
+      "label": "cards and notes"
+     },
+     {
+      "id": "e2",
+      "a": "k10",
+      "b": "k11",
+      "label": "look it up online"
+     },
+     {
+      "id": "e3",
+      "a": "k10",
+      "b": "k12",
+      "label": "read result aloud"
+     }
+    ],
+    "chat": []
+   }
+  },
+  "drafts": {
+   "example-whiteboard-1": {
+    "pid": "example-whiteboard",
+    "name": "Whiteboard",
+    "fmt": "pc",
+    "w": 1280,
+    "h": 800,
+    "bg": "#ffffff",
+    "items": "[{\"t\":\"ui\",\"k\":\"header\",\"c\":\"#14203a\",\"x\":0,\"y\":0,\"w\":1280,\"h\":60,\"txt\":\"My whiteboard\"},{\"t\":\"ui\",\"k\":\"button\",\"c\":\"#2450b8\",\"x\":24,\"y\":84,\"w\":180,\"h\":44,\"txt\":\"New card\"},{\"t\":\"ui\",\"k\":\"list\",\"c\":\"#14203a\",\"x\":24,\"y\":152,\"w\":180,\"h\":240,\"txt\":\"Project\"},{\"t\":\"rect\",\"c\":\"#d9dee7\",\"s\":2,\"x\":228,\"y\":84,\"w\":700,\"h\":692},{\"t\":\"rect\",\"c\":\"#2450b8\",\"s\":2,\"x\":260,\"y\":180,\"w\":200,\"h\":110,\"f\":\"#ffffff\"},{\"t\":\"text\",\"c\":\"#14203a\",\"s\":20,\"x\":276,\"y\":196,\"txt\":\"Task\"},{\"t\":\"text\",\"c\":\"#6b7688\",\"s\":16,\"x\":276,\"y\":236,\"txt\":\"Plan a trip\"},{\"t\":\"rect\",\"c\":\"#2450b8\",\"s\":2,\"x\":500,\"y\":340,\"w\":200,\"h\":110,\"f\":\"#ffffff\"},{\"t\":\"text\",\"c\":\"#14203a\",\"s\":20,\"x\":516,\"y\":356,\"txt\":\"Step 1\"},{\"t\":\"text\",\"c\":\"#6b7688\",\"s\":16,\"x\":516,\"y\":396,\"txt\":\"Find hotels\"},{\"t\":\"rect\",\"c\":\"#2450b8\",\"s\":2,\"x\":700,\"y\":520,\"w\":200,\"h\":110,\"f\":\"#ffffff\"},{\"t\":\"text\",\"c\":\"#14203a\",\"s\":20,\"x\":716,\"y\":536,\"txt\":\"Step 2\"},{\"t\":\"text\",\"c\":\"#6b7688\",\"s\":16,\"x\":716,\"y\":576,\"txt\":\"Compare prices\"},{\"t\":\"line\",\"a\":1,\"c\":\"#2450b8\",\"s\":3,\"x\":430,\"y\":296,\"x2\":520,\"y2\":334},{\"t\":\"line\",\"a\":1,\"c\":\"#2450b8\",\"s\":3,\"x\":670,\"y\":456,\"x2\":740,\"y2\":514},{\"t\":\"ui\",\"k\":\"heading\",\"c\":\"#14203a\",\"x\":952,\"y\":84,\"w\":304,\"h\":40,\"txt\":\"Orchestrator\"},{\"t\":\"text\",\"c\":\"#6b7688\",\"s\":16,\"x\":952,\"y\":134,\"txt\":\"Ollama hands out the steps\"},{\"t\":\"ui\",\"k\":\"list\",\"c\":\"#14203a\",\"x\":952,\"y\":172,\"w\":304,\"h\":336,\"txt\":\"Step\"},{\"t\":\"ui\",\"k\":\"field\",\"c\":\"#14203a\",\"x\":952,\"y\":540,\"w\":304,\"h\":56,\"txt\":\"What should I do?\"},{\"t\":\"ui\",\"k\":\"button\",\"c\":\"#2450b8\",\"x\":952,\"y\":612,\"w\":304,\"h\":52,\"txt\":\"Go\"},{\"t\":\"ui\",\"k\":\"button\",\"c\":\"#14203a\",\"x\":952,\"y\":724,\"w\":304,\"h\":44,\"txt\":\"Models\"}]"
+   },
+   "example-whiteboard-2": {
+    "pid": "example-whiteboard",
+    "name": "Models",
+    "fmt": "pc",
+    "w": 1280,
+    "h": 800,
+    "bg": "#ffffff",
+    "items": "[{\"t\":\"ui\",\"k\":\"header\",\"c\":\"#14203a\",\"x\":0,\"y\":0,\"w\":1280,\"h\":60,\"txt\":\"Models\"},{\"t\":\"ui\",\"k\":\"button\",\"c\":\"#14203a\",\"x\":24,\"y\":84,\"w\":220,\"h\":44,\"txt\":\"Back to board\"},{\"t\":\"ui\",\"k\":\"heading\",\"c\":\"#14203a\",\"x\":340,\"y\":150,\"w\":600,\"h\":44,\"txt\":\"Who does what?\"},{\"t\":\"ui\",\"k\":\"dropdown\",\"c\":\"#14203a\",\"x\":340,\"y\":230,\"w\":600,\"h\":52,\"txt\":\"Orchestrator: small model\"},{\"t\":\"ui\",\"k\":\"dropdown\",\"c\":\"#14203a\",\"x\":340,\"y\":300,\"w\":600,\"h\":52,\"txt\":\"Texts: large model\"},{\"t\":\"ui\",\"k\":\"switch\",\"c\":\"#14203a\",\"x\":340,\"y\":392,\"w\":64,\"h\":34,\"txt\":\"\"},{\"t\":\"text\",\"c\":\"#14203a\",\"s\":20,\"x\":424,\"y\":396,\"txt\":\"Choose the model automatically\"},{\"t\":\"text\",\"c\":\"#14203a\",\"s\":20,\"x\":340,\"y\":466,\"txt\":\"Thoroughness\"},{\"t\":\"ui\",\"k\":\"slider\",\"c\":\"#14203a\",\"x\":340,\"y\":500,\"w\":600,\"h\":36,\"txt\":\"\"},{\"t\":\"ui\",\"k\":\"button\",\"c\":\"#2450b8\",\"x\":340,\"y\":580,\"w\":220,\"h\":52,\"txt\":\"Save\"}]"
+   }
+  }
+ }
+}

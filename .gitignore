@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.log
+*backup*.json
+.env*
+
+# written before every start and build (build/source.js)
+src/source.json

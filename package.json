@@ -1,0 +1,64 @@
+{
+  "name": "construction-kit",
+  "productName": "Construction Kit",
+  "version": "2.0.0",
+  "description": "Plan your app on a whiteboard, sketch its screens and hand a finished brief to Claude to build it",
+  "author": "Unimotions",
+  "private": true,
+  "license": "MIT",
+  "main": "src/main.js",
+  "scripts": {
+    "source": "node build/source.js",
+    "prestart": "npm run source",
+    "start": "electron .",
+    "pretest": "npm run source",
+    "test": "node --test test/core.test.js",
+    "pretest:app": "npm run source",
+    "test:app": "electron test/app-test.js",
+    "pretest:first-start": "npm run source",
+    "test:first-start": "electron test/first-start.js",
+    "predist": "npm run source",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "app.unimotions.constructionkit",
+    "copyright": "Copyright © 2026 Unimotions",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "app/**/*",
+      "examples.json",
+      "build/icon.png",
+      "LICENSE"
+    ],
+    "extraResources": [
+      {
+        "from": "helpers",
+        "to": "helpers"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "signtoolOptions": {
+        "sign": "./build/wait-for-scanner.js"
+      },
+      "artifactName": "Construction-Kit-Setup.${ext}"
+    },
+    "nsis": {
+      "guid": "9e014642-cf3c-5529-8db3-3e8600dda54c",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
