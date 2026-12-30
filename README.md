@@ -12,9 +12,7 @@ A free, open-source Windows app by Unimotions. No coding skills needed.
 
 </div>
 
-[![Short video: from an empty project to a finished brief for Claude](docs/demo.gif)](docs/demo.mp4)
-
-<div align="center"><sub>40 seconds, with subtitles, no sound. Click the picture for the sharp version.</sub></div>
+![Explainer in 30 seconds: you have an idea for an app, put the tools on a whiteboard, sketch the screens and get a finished brief that Claude builds from](docs/explainer.gif)
 
 ## What is Construction Kit?
 
@@ -37,6 +35,12 @@ It is made for:
 3. **Sketch** the screens of your app with ready-made elements.
 4. **Click through** a preview that Claude makes from your sketch.
 5. **Build it.** Claude opens with your brief and your sketch.
+
+This is what it looks like in the real app:
+
+[![Short video: from an empty project to a finished brief for Claude](docs/demo.gif)](docs/demo.mp4)
+
+<div align="center"><sub>40 seconds, with subtitles, no sound. Click the picture for the sharp version.</sub></div>
 
 ![Sketching the screens of an app with ready-made elements](docs/sketch.png)
 

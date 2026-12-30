@@ -79,6 +79,8 @@ input,textarea,select{background:var(--card);border:1px solid var(--line);border
 #flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}
 .find{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:14px;display:flex;flex-direction:column;gap:9px}
 .find header{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 10px}.find header svg{grid-row:span 2;width:34px;height:34px;color:var(--act)}
+#flist .find header{grid-template-columns:34px minmax(0,1fr) auto}.find header .keep{grid-column:3;grid-row:1/3;align-self:start;min-height:34px;padding:0 10px 0 7px;font-size:14px;display:flex;align-items:center;gap:4px}.find header .keep svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.keep[aria-pressed=true]{background:var(--act);color:var(--actink);border-color:var(--act)}.find header .keep[aria-pressed=true] svg{fill:currentColor;color:inherit}.find textarea{width:100%;resize:vertical;line-height:1.4;font-size:15px;field-sizing:content;min-height:62px;max-height:260px}
 .find h3{margin:0;font-size:18px;line-height:1.2;overflow-wrap:anywhere}.find small{color:var(--soft);font-size:13px}.find p{margin:0}
 .find dl{margin:0;font-size:14px;grid-template-columns:70px minmax(0,1fr);gap:4px 10px}.find .row{margin-top:auto;padding-top:4px}
 .fit-yes{color:var(--ok);font-weight:700}.fit-slow{font-weight:700}.fit-no{color:var(--warn);font-weight:700}

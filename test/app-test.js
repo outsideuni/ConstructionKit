@@ -283,7 +283,43 @@ async function run(w) {
   w.emit('focus');
   await wait(400);
   check('Find from outside appears', (await js(`document.getElementById('flist').textContent`)).includes('Later'));
+  const card = (n) => `[...document.querySelectorAll('#flist .find')].find((e) => e.querySelector('h3').textContent === '${n}')`;
+  const press = async (n, s) => {
+    await js(`${card(n)}.querySelector('${s}').click()`);
+    await wait(300);
+  };
+  const tab = async (s) => {
+    await js(`document.querySelector('#ftabs [data-s="${s}"]').click()`);
+    return js(`[...document.querySelectorAll('#flist h3')].map((e) => e.textContent).join()`);
+  };
+  const tabs = () => js(`document.getElementById('ftabs').innerText.replace(/\\s+/g, ' ')`);
   await picture('4-finds');
+  await press('Later', '.keep');
+  check('Saved find leaves New', (await tab('')) === '' && read('finds').later.saved === true, await tabs());
+  check('Saved find is under Saved', (await tab('saved')) === 'Later' && /Dismissed \(0\) Saved \(1\)/.test(await tabs()), await tabs());
+  await click(await center('#flist textarea'));
+  await c.insertText('My thought');
+  put('finds', 'third', { name: 'Third', kind: 'Text', desc: 'From outside.', url: 'https://github.com/x/w', at: 10 });
+  w.emit('focus');
+  await wait(150);
+  check('Note survives new finds while typing', (await js(`document.activeElement.value`)) === 'My thought');
+  await c.insertText('!');
+  await wait(900);
+  check('Note is stored with its find only', read('finds').later.note === 'My thought!' && !read('finds').third.note && !read('finds').find1.note, read('finds'));
+  await picture('4a-saved');
+  await press('Later', '[data-to=use]');
+  check('Used find stays saved', (await tab('saved')) === 'Later' && (await tab('use')).includes('Later') && read('finds').later.note === 'My thought!');
+  await rightClick('#tools [data-t=later]', 'Remove from the bar');
+  await wait(400);
+  check('Taking the tool away keeps it saved', !read('tools').later && read('finds').later.saved === true && read('finds').later.state === '', read('finds').later);
+  await tab('saved');
+  await press('Later', '[data-to=no]');
+  check('Dismissing takes it out of Saved', (await tab('saved')) === '' && (await tab('no')) === 'Later');
+  await press('Later', '.keep');
+  check('Saving a dismissed find brings it back', (await tab('no')) === '' && (await tab('saved')) === 'Later');
+  m = await rightClick('#flist .find h3', 'Remove from Saved');
+  await wait(300);
+  check('Removing from Saved puts it back under New', (await tab('saved')) === '' && (await tab('')) === 'Third,Later' && read('finds').later.note === 'My thought!', m);
   c.send('app:command', 'lab');
   await wait(6000);
   const lab = await js(`document.getElementById('lstat').textContent`);
@@ -313,8 +349,10 @@ async function run(w) {
   await wait(500);
   check('Project and sketch deleted', !read('projects').p1 && Object.keys(read('drafts')).length === 1);
   await js(`(()=>{const e=document.getElementById('pname');e.value='Just before closing';e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+  await js(`(()=>{document.getElementById('gofinds').click();const e=document.querySelector('#flist textarea');e.focus();e.value='Typed last';e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
   c.reload();
   await wait(1500);
+  check('Last note survives closing', read('finds').later.note === 'Typed last', read('finds').later);
   check('Last change survives closing', Object.values(read('projects'))[0].name === 'Just before closing', Object.values(read('projects'))[0].name);
   check('No errors in the console', errors.length === 0, errors);
 }

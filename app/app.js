@@ -80,20 +80,28 @@ function drawChat(){
  const p=proj();if(!p)return $('log').innerHTML='';
  $('log').innerHTML=(p.chat||[]).map(m=>`<div class="${m.role==='user'?'user':m.role==='sys'?'sys':'bot'}">${esc(m.text)}</div>`).join('')+(asking===cur?`<div class="bot">${esc(live||'Thinking …')}</div>`:'')||'<div class="sys">Claude can see what is on the board and can add tools, notes and connections by itself.</div>';
  $('log').scrollTop=1e9}
-/* Finds: "Use" puts the find into the bar as a tool */
-const FT=[['','New'],['use','Used'],['no','Dismissed']],FIT={yes:'Should run on your PC',slow:'Probably slow on your PC',no:'Not for your PC'};
-function drawFinds(){
- const on=mode==='finds',all=[...F],cnt=s=>all.filter(([,f])=>(f.state||'')===s).length;
+/* Finds: "Use" puts the find into the bar as a tool, "Save" keeps it for later under its own tab */
+const FT=[['','New'],['use','Used'],['no','Dismissed'],['saved','Saved']],FIT={yes:'Should run on your PC',slow:'Probably slow on your PC',no:'Not for your PC'};
+const inTab=(f,s)=>s==='saved'?!!f.saved:(f.state||'')===s&&!(s===''&&f.saved);
+const MARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg>';
+function drawFinds(force){
+ const on=mode==='finds',all=[...F],cnt=s=>all.filter(([,f])=>inTab(f,s)).length;
  $('finds').hidden=!on;$('gofinds').setAttribute('aria-current',on);$('gofinds').textContent=cnt('')?`Finds (${cnt('')})`:'Finds';if(!on)return;
  const last=Math.max(0,...all.map(([,f])=>f.at||0));
- $('fstand').textContent=last?`New software from many sources, last updated ${new Date(last).toLocaleDateString('en-GB')}. “Use” puts a find into the bar at the top.`:'No finds yet.';
+ $('fstand').textContent=last?`New software from many sources, last updated ${new Date(last).toLocaleDateString('en-GB')}. “Use” puts a find into the bar at the top, “Save” keeps it for later.`:'No finds yet.';
  $('ftabs').innerHTML=FT.map(([s,n])=>`<button data-s="${s}" aria-pressed="${ftab===s}">${n} (${cnt(s)})</button>`).join('');
- $('flist').innerHTML=all.filter(([,f])=>(f.state||'')===ftab).sort((a,b)=>(b[1].at||0)-(a[1].at||0)||(a[1].rank||99)-(b[1].rank||99)).map(([id,f])=>`<article class="find"><header>${icon(f.kind)}<h3>${esc(f.name)}</h3><small>${esc(f.kind)}</small></header><span class="${FIT[f.fit]?'fit-'+f.fit:''}">${FIT[f.fit]||'Not checked for your PC yet'}</span><p>${esc(f.desc)}</p><dl>${[['For you',f.why],['Languages',f.lang],['License',f.license],['PC',f.hw],['Watch out',f.hint]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>${/^https:\/\//.test(f.url)?`<a href="${esc(f.url)}" target="_blank" rel="noopener">Open project page</a>`:''}<div class="row">${ftab?`<button data-f="${esc(id)}" data-to="">Back to New</button>`:`<button class="main" data-f="${esc(id)}" data-to="use">Use</button><button data-f="${esc(id)}" data-to="no">Dismiss</button>`}</div></article>`).join('')||`<p>${!ready?'Loading finds …':ftab==='use'?'You have not used any finds yet.':ftab==='no'?'Nothing dismissed.':'You are all caught up.'}</p>`}
-async function decide(id,to){const f=F.get(id);if(!f||!ready)return;const was=f.state||'',n={...f,state:to};F.set(id,n);
+ if(!force&&document.activeElement?.dataset.fn&&$('flist').contains(document.activeElement))return;
+ $('flist').innerHTML=all.filter(([,f])=>inTab(f,ftab)).sort((a,b)=>(b[1].at||0)-(a[1].at||0)||(a[1].rank||99)-(b[1].rank||99)).map(([id,f])=>`<article class="find"><header>${icon(f.kind)}<h3>${esc(f.name)}</h3><small>${esc(f.kind)}${f.saved&&f.state==='use'&&ftab==='saved'?' · in use':''}</small><button class="keep" data-fs="${esc(id)}" aria-pressed="${!!f.saved}" title="${f.saved?'Remove from Saved':'Keep this find under Saved'}">${MARK}${f.saved?'Saved':'Save'}</button></header><span class="${FIT[f.fit]?'fit-'+f.fit:''}">${FIT[f.fit]||'Not checked for your PC yet'}</span><p>${esc(f.desc)}</p><dl>${[['For you',f.why],['Languages',f.lang],['License',f.license],['PC',f.hw],['Watch out',f.hint]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>${/^https:\/\//.test(f.url)?`<a href="${esc(f.url)}" target="_blank" rel="noopener">Open project page</a>`:''}${f.saved||f.note?`<textarea data-fn="${esc(id)}" rows="2" maxlength="2000" aria-label="Your note on ${esc(f.name)}" placeholder="Write a note on this find">${esc(f.note||'')}</textarea>`:''}<div class="row">${f.state?`<button data-f="${esc(id)}" data-to="">Back to New</button>`:`<button class="main" data-f="${esc(id)}" data-to="use">Use</button><button data-f="${esc(id)}" data-to="no">Dismiss</button>`}</div></article>`).join('')||`<p>${!ready?'Loading finds …':ftab==='use'?'You have not used any finds yet.':ftab==='no'?'Nothing dismissed.':ftab==='saved'?'Nothing saved yet. Click “Save” at the top right of a find to keep it here.':'You are all caught up.'}</p>`}
+async function decide(id,to,saved=to==='use'&&!!F.get(id)?.saved){const f=F.get(id);if(!f||!ready)return;clearNote(id);const was=f.state||'',n={...f,state:to,saved};F.set(id,n);
  const tool=to==='use'&&{name:f.name,kind:f.kind,desc:f.desc,in:f.in||'',out:f.out||'',license:f.license||'',hw:f.hw||'',hint:f.hint||'',url:f.url||'',at:Date.now(),find:true};if(tool)T.set(id,tool);
  const drop=was==='use'&&T.get(id)?.find;if(drop)T.delete(id);
- drawTools();drawFinds();if(!db)return;
+ drawTools();drawFinds(true);if(!db)return;
  try{await db.doc('finds/'+id).set(n);if(tool)await db.doc('tools/'+id).set(tool);else if(drop)await db.doc('tools/'+id).delete();state('Saved')}catch{state('Could not save')}}
+/* Saving a dismissed find brings it back, a find in use stays in use */
+const keepFind=id=>{const f=F.get(id);if(!f||!ready)return;if(!f.saved&&f.state==='no')return decide(id,'',true);clearNote(id);F.set(id,{...f,saved:!f.saved});drawFinds(true);saveFind(id)};
+const saveFind=id=>db&&db.doc('finds/'+id).set({...F.get(id)}).then(()=>state('Saved'),()=>state('Could not save'));
+/* Notes are written shortly after typing; until then the find must not be replaced from outside */
+const noteT=new Map(),clearNote=id=>{clearTimeout(noteT.get(id));noteT.delete(id)},flushNote=id=>{if(noteT.has(id)){clearNote(id);saveFind(id)}};
 /* Memory: short entries that the chat reads along */
 function drawMem(){const on=mode==='mem';$('memo').hidden=!on;$('gomem').setAttribute('aria-current',on);if(!on||$('mlist').contains(document.activeElement))return;
  const g={};for(const e of [...M].sort((a,b)=>(a[1].at||0)-(b[1].at||0)))(g[e[1].group||'Remembered']??=[]).push(e);
@@ -166,7 +174,9 @@ $('lab').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b
 function show(m){mode=m;drawFinds();drawMem();drawLab();drawProjs();SK.draw()}
 $('gofinds').onclick=()=>show(mode==='finds'?'board':'finds');
 $('ftabs').onclick=e=>{const b=e.target.closest('[data-s]');if(b){ftab=b.dataset.s;drawFinds()}};
-$('flist').onclick=e=>{const b=e.target.closest('[data-f]');if(b)decide(b.dataset.f,b.dataset.to)};
+$('flist').onclick=e=>{const b=e.target.closest('[data-f]'),k=e.target.closest('[data-fs]');if(k)keepFind(k.dataset.fs);else if(b)decide(b.dataset.f,b.dataset.to)};
+$('flist').oninput=e=>{const id=e.target.dataset.fn,f=F.get(id);if(!f)return;F.set(id,{...f,note:e.target.value});clearTimeout(noteT.get(id));noteT.set(id,setTimeout(flushNote,500,id));if(db)state('Saving …')};
+$('flist').addEventListener('focusout',e=>{if(e.target.dataset.fn)flushNote(e.target.dataset.fn)});
 function drawAll(){drawProjs();drawTools();drawBoard();drawChat();drawFinds();drawMem();drawLab();SK.draw()}
 function fit(){const p=proj(),r=$('board').getBoundingClientRect();if(!p?.nodes.length){view={x:40,y:80,z:1};return drawView()}
  let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const n of p.nodes){const s=box(n);a=Math.min(a,n.x);b=Math.min(b,n.y);c=Math.max(c,n.x+s.w);d=Math.max(d,n.y+s.h)}
@@ -246,7 +256,7 @@ $('projs').onclick=e=>{const b=e.target.closest('[data-p]');if(b)open(b.dataset.
 $('q').oninput=$('kind').onchange=$('tst').onchange=drawTools;
 
 /* Tool window */
-function rmTool(id){if(F.has(id)&&T.get(id)?.find)return decide(id,'');T.delete(id);drawAll();if(db)db.doc('tools/'+id).delete().then(()=>state('Saved'),()=>state('Could not save'))}
+function rmTool(id){if(F.has(id)&&T.get(id)?.find)return decide(id,'',!!F.get(id).saved);T.delete(id);drawAll();if(db)db.doc('tools/'+id).delete().then(()=>state('Saved'),()=>state('Could not save'))}
 function toolDlg(id){const t=T.get(id);if(!t)return;const d=$('dlg');d.className='';
  d.innerHTML=`<h2>${esc(t.name)}</h2><p>${esc(t.desc)}</p><dl>${[['In',t.in],['Out',t.out],['License',t.license],['Runs on',t.hw],['Best AI for it',t.llm],['Good to know',t.hint]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>${/^https:\/\//.test(t.url)?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open project page</a>`:''}<div id="ibox" data-t="${esc(id)}"></div><form id="te" class="test"><b>Test note</b><p>${t.test?`Tested on ${new Date(t.test.at).toLocaleDateString('en-GB')}.`:'Tried it already? Rate it: 1 is unusable, 10 is great.'}</p><div class="marks" role="radiogroup" aria-label="Rating from 1 to 10">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<label><input type="radio" name="te-n" id="te-${n}" value="${n}" ${t.test?.grade===n?'checked':''}><b>${n}</b></label>`).join('')}</div><textarea id="te-text" maxlength="300" aria-label="Note about the test" placeholder="What was good, what was annoying?">${esc(t.test?.text)}</textarea><div class="row"><button>Save test note</button>${t.test?'<button type="button" data-a="untest">Delete test</button>':''}<small id="te-stat" role="status"></small></div></form><div class="row">${t.installed&&GO.has(id)?'<button class="main" data-a="go">Start</button>':''}<button class="main" data-a="put">Put on whiteboard</button>${t.installed||(DT&&canInst(t)&&!t.wanted)?'':`<button data-a="want">${t.wanted?'Remove from wishlist':'Add to wishlist'}</button>`}${DT&&!t.installed&&/^https:\/\//.test(t.url)?'<button data-a="lab">Test safely</button>':''}${DT&&GO.has(id)&&!t.inst?'<button data-a="dir">Show starter</button>':''}<button data-a="edit">Edit</button><button data-a="rm">Remove from the bar</button><button data-a="close">Close</button></div>`;
  drawInst(id);$('ibox').onclick=e=>{const a=e.target.closest('[data-ib]')?.dataset.ib;if(a){instAct(id,a);if(!$('ibox').contains(document.activeElement))$('ibox').querySelector('button')?.focus()}};
@@ -738,7 +748,7 @@ const boardMenu=e=>{const p=proj();if(!p)return null;const [x,y]=toWorld(e.clien
  return[['Add note here',()=>addNote(x,y)],['Add tool …',()=>toolForm()],'-',['Undo',()=>$('undo').click(),!!undo[cur]?.length],['Show everything',fit,p.nodes.length>0],'-',['Draw app sketch',()=>$('gopaint').click()],['What is missing?',()=>$('gaps').click()],['Build it',()=>$('build').click()]]};
 const toolMenu=id=>{const t=T.get(id);if(!t)return null;return[t.installed&&GO.has(id)&&['Start',()=>goTool(id)],['Put on whiteboard',()=>{if(mode!=='board')show('board');dropTool(id);fit()}],['Open',()=>toolDlg(id)],['Edit',()=>toolForm(id)],!t.installed&&canInst(t)&&['Install',()=>instGo(id),!IN.has(id)],...linkMenu(t.url),'-',['Remove from the bar',async()=>{if(await DT.confirm(`“${t.name}”: remove from the bar?`,'Remove from the bar'))rmTool(id)}]]};
 const projMenu=id=>{const p=P.get(id);if(!p)return null;return[['Open',()=>open(id)],['Rename …',()=>askText('Project name',p.name,t=>{if(t){p.name=t;save(id);drawAll()}})],['Copy as a variant',()=>variant(id)],['Draw app sketch',()=>{open(id);$('gopaint').click()}],['Build it',()=>{open(id);$('build').click()}],p.folder&&['Open project folder',async()=>DT.shell.showItemInFolder(await home()+'\\Construction Kit\\projects\\'+p.folder+'\\BRIEF.md').catch(()=>state('The folder could not be opened'))],'-',['Delete project',async()=>{if(await DT.confirm(`Delete project “${p.name||'Untitled'}” with all its notes and sketches?`,'Delete'))delProject(id)}]]};
-const findMenu=id=>{const f=F.get(id);if(!f)return null;return[...(f.state?[['Back to New',()=>decide(id,'')]]:[['Use',()=>decide(id,'use')],['Dismiss',()=>decide(id,'no')]]),...linkMenu(f.url)]};
+const findMenu=id=>{const f=F.get(id);if(!f)return null;return[...(f.state?[['Back to New',()=>decide(id,'')]]:[['Use',()=>decide(id,'use')],['Dismiss',()=>decide(id,'no')]]),[f.saved?'Remove from Saved':'Save',()=>keepFind(id)],...linkMenu(f.url)]};
 const chatMenu=el=>{const t=el.textContent;return[['Copy text',()=>DT.clipboard.writeText(t)],['Put on whiteboard as a note',()=>{if(mode!=='board')show('board');mark();addNode({type:'note',text:t.slice(0,1500)});save();drawBoard();fit()}]]};
 addEventListener('contextmenu',e=>{if(!DT||!ready||$('dlg').open)return;const q=s=>e.target.closest?.(s);
  const l=mode==='draw'&&q('#draw')?SK.menu(e):q('input,select,textarea')&&!q('.node')?null:String(getSelection()).trim()&&q('#log')?null
@@ -754,7 +764,7 @@ function command(b){if(b==='undo'&&typing())return document.execCommand('undo');
  show(b);if(b==='lab')labLoad();if(b==='board')fit()}
 addEventListener('keydown',e=>{if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&mode==='board'&&!typing()&&!$('dlg').open){e.preventDefault();$('undo').click()}});
 /* On closing, immediately write what would otherwise have waited a moment */
-addEventListener('beforeunload',()=>{if(db)for(const id of Object.keys(dirty)){const o=D.get(id)||P.get(id);if(dirty[id]&&o)db.doc((D.has(id)?'drafts/':'projects/')+id).set(JSON.parse(JSON.stringify(o))).catch(()=>{})}});
+addEventListener('beforeunload',()=>{for(const id of[...noteT.keys()])flushNote(id);if(db)for(const id of Object.keys(dirty)){const o=D.get(id)||P.get(id);if(dirty[id]&&o)db.doc((D.has(id)?'drafts/':'projects/')+id).set(JSON.parse(JSON.stringify(o))).catch(()=>{})}});
 
 /* Start */
 async function start(keep={}){
@@ -766,7 +776,7 @@ async function start(keep={}){
  const fail=()=>{clearTimeout(late);state('No connection to the storage. Please reopen the page.')};
  const sync=(name,M)=>db.collection(name).onSnapshot(s=>{
   const ids=new Set(s.docs.map(d=>d.id));
-  for(const d of s.docs)if(!((name==='projects'||name==='drafts')&&(dirty[d.id]||busy[d.id]||asking===d.id||(gesture&&(d.id===cur||name==='drafts'))))){const v=JSON.parse(JSON.stringify(d.data()));if(name==='projects'){v.nodes??=[];v.edges??=[];v.chat??=[]}M.set(d.id,v)}
+  for(const d of s.docs)if(!((name==='projects'||name==='drafts')&&(dirty[d.id]||busy[d.id]||asking===d.id||(gesture&&(d.id===cur||name==='drafts'))))&&!(name==='finds'&&noteT.has(d.id))){const v=JSON.parse(JSON.stringify(d.data()));if(name==='projects'){v.nodes??=[];v.edges??=[];v.chat??=[]}M.set(d.id,v)}
   if(!s.metadata.fromCache){for(const k of[...M.keys()])if(!ids.has(k)&&!dirty[k]&&!busy[k]&&asking!==k)M.delete(k);got[name]=1}
   const first=!ready&&got.projects&&got.tools;if(first){ready=true;clearTimeout(late);state('Saved')}
   if(!gesture)drawAll();if(first){fit();loadGo()}},fail);

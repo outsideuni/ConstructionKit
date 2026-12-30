@@ -111,8 +111,9 @@ async function run(w) {
   entry('Load examples').click();
   await wait(300);
   check('Examples are not added twice', count('tools') === 13 && count('projects') === 2 && /all here/.test(message), message);
+  message = '';
   entry('Check for updates').click();
-  await wait(1500);
+  for (let i = 0; i < 60 && !message; i++) await wait(250);
   check('Updates: clear message', /^(This version|You have|GitHub|Version)/.test(message), message);
   check('Helpers are in place', ['install.ps1', 'test-lab.ps1', 'enable-sandbox.ps1'].every((f) => fs.existsSync(path.join(ROOT, 'helpers', f))));
   check('Only known folders', fs.readdirSync(ROOT).every((f) => ['cache', 'chat', 'data', 'helpers', 'projects', 'sketches', 'start', 'test-lab', 'tools'].includes(f)), fs.readdirSync(ROOT));
