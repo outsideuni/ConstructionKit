@@ -1,7 +1,7 @@
 {
   "name": "construction-kit",
   "productName": "Construction Kit",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "description": "Plan your app on a whiteboard, sketch its screens and hand a finished brief to Claude to build it",
   "author": "Unimotions",
   "private": true,

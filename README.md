@@ -52,8 +52,9 @@ This is what it looks like in the real app:
 | **App sketch** | Draw screens for a phone, tablet, PC window or audio plugin. Buttons, lists, sliders and more are ready to place. |
 | **Make it clickable** | Claude turns the sketch into a preview you can click through before anything is built. |
 | **Build it** | Writes the brief for you. You can edit every line, then open it in Claude or copy it. |
-| **What is missing?** | Looks for gaps in your workflow and suggests matching projects from GitHub. |
-| **Chat** | Ask Claude, ChatGPT or Grok about your board, using your own account. Claude can also change the board for you. |
+| **What is missing?** | Looks for gaps in your workflow and suggests matching projects from GitHub and Hugging Face. |
+| **Chat** | Ask Claude, ChatGPT, Grok or a model of your own about your board. The AI can add tools, notes and connections, create whole projects and search GitHub and Hugging Face for new tools, AI models and datasets. Hits appear as cards that you can put on the board or keep under Finds. |
+| **Your own models** | Connect Google Gemini, OpenRouter (including its free models) or a model running on your own PC, and use it in the chat and in “What is missing?”. They can change the board just like Claude. |
 | **Install tools** | Downloads a tool, checks it for viruses and sets it up. |
 | **Test lab** | Download software without starting it, have it checked, and try it in the sealed-off Windows Sandbox. |
 | **Memory** | Notes the chat should know about you and your projects. You can change or delete every entry. |
@@ -69,7 +70,8 @@ This is what it looks like in the real app:
 | | |
 | --- | --- |
 | **Required** | Windows 10 or 11 (64-bit) |
-| **For the chat, the clickable preview and building** | The [Claude app](https://claude.com/download) or [Claude Code](https://claude.com/claude-code), signed in with your own account |
+| **For the clickable preview and building** | The [Claude app](https://claude.com/download) or [Claude Code](https://claude.com/claude-code), signed in with your own account |
+| **For the chat** | Claude as above, or any model of your own: a key from Google or OpenRouter, or LM Studio or Ollama on your PC |
 | **For some tools** | [uv](https://docs.astral.sh/uv/) for Python tools, [Node.js](https://nodejs.org) for Node tools |
 | **For the sealed-off test window** | Windows Pro, Enterprise or Education |
 
@@ -95,6 +97,21 @@ winget install xAI.GrokBuild
 
 Then choose ChatGPT or Grok in the chat and click **Sign in**.
 
+### Use your own models
+
+The chat also works without a subscription, with a key from a provider or with a model on your own PC.
+
+1. Open **File → Your own AI models …**, or choose **Your own models …** in the model list of the chat.
+2. Click **Add a provider** and pick **Google** or **OpenRouter**, or type the address of any provider that speaks the OpenAI chat format.
+3. Paste your key, click **Load models** and tick the ones you want. Type `free` into the filter to see OpenRouter's free models.
+4. Click **Save**. The models appear in the model list of the chat.
+
+For a model on your own PC, start [LM Studio](https://lmstudio.ai) or [Ollama](https://ollama.com), load a model and click **Search this PC**. No key and no internet needed.
+
+Your own models can do everything in the chat: answer questions, create boards and projects, and search GitHub and Hugging Face for new tools. They also look for gaps in “What is missing?”. Small models sometimes get the format wrong. The app then asks them once to correct it, and tells you if that did not help. The clickable preview and building stay with Claude.
+
+The search in the chat covers GitHub and Hugging Face, and only the search words are sent there. No account is needed. Your own models cannot open web pages.
+
 ## Your first project
 
 The app starts with two example projects and 13 tools, so you can look around right away. To start your own:
@@ -110,15 +127,16 @@ The app starts with two example projects and 13 tools, so you can look around ri
 
 - Your projects, tools and sketches **stay on your PC**, in `%USERPROFILE%\Construction Kit`. Projects you build are in the `projects` folder there.
 - There is no Construction Kit account, no tracking and no server of ours.
+- Keys for your own models are encrypted with your Windows account and stored outside your data folder. They are not part of a backup and are only sent to the address you entered.
 - When you ask an AI, it receives your question, the content of your board, your tool collection with test notes, your memory entries and basic facts about your PC (processor, memory, graphics card).
-- The app also contacts GitHub (searches, downloads, a daily check for new versions) and Google Fonts (the typeface).
+- The app also contacts GitHub (searches, downloads, a daily check for new versions), Hugging Face (searches) and Google Fonts (the typeface).
 - Updates are only announced. Nothing is downloaded or installed without your click.
 - The clickable preview is code written by an AI. It runs in a sealed-off window without internet and without access to your files.
 
 ## FAQ
 
 **Does it cost anything?**
-Construction Kit is free. For the AI features you use your own account with Claude, ChatGPT or Grok, and the prices and limits of those services apply.
+Construction Kit is free. For the AI features you use your own account with Claude, ChatGPT or Grok, and the prices and limits of those services apply. The chat also runs at no cost with a free model from OpenRouter or with a model on your own PC.
 
 **Do I have to be able to code?**
 No. You describe and draw, and Claude writes the code.
@@ -127,7 +145,7 @@ No. You describe and draw, and Claude writes the code.
 Windows warns about programs without a paid signature. The full source code is here, so you can also build the installer yourself.
 
 **The chat says Claude is not set up. What now?**
-Install the Claude app or Claude Code, sign in there and restart Construction Kit.
+Install the Claude app or Claude Code, sign in there and restart Construction Kit. Or connect a model of your own under **File → Your own AI models …**.
 
 **Does it run on a Mac or Linux?**
 Not at the moment.
@@ -153,7 +171,7 @@ npm run dist                 build the installer into dist/
 
 | Folder | Content |
 | --- | --- |
-| `app/` | User interface. `desktop.js` connects it to the PC |
+| `app/` | User interface. `desktop.js` connects it to the PC, `agent.js` lets any AI use the functions of the app |
 | `src/main.js` | Window, menus, services |
 | `src/store.js` | Storage and backup |
 | `src/rules.js` | Which programs and folders the interface may use |

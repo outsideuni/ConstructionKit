@@ -14,3 +14,5 @@ app.on('browser-window-created', (_e, w) => {
   w.maximize = () => {};
   w.focus = () => w.webContents.focus();
 });
+/* The typeface from the internet is left out, otherwise every start would wait for it on a slow connection. */
+app.whenReady().then(() => require('electron').session.defaultSession.webRequest.onBeforeRequest({ urls: ['https://fonts.googleapis.com/*', 'https://fonts.gstatic.com/*'] }, (_d, ok) => ok({ cancel: true })));

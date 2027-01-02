@@ -7,7 +7,7 @@ const ROOT = 'Construction Kit';
 const SCRIPTS = ['install.ps1', 'test-lab.ps1', 'enable-sandbox.ps1'];
 const CODEX_ARGS = ['exec', '--ephemeral', '--skip-git-repo-check', '--ignore-user-config', '--sandbox', 'read-only', '-'];
 const GROK_ARGS = '--output-format plain --no-auto-update --no-subagents --no-plan --max-turns 8 --tools web_search,web_fetch';
-const CURL = /^(-sSL?|--fail|--proto|--proto-redir|=https|--max-filesize|-m|\d{1,8}|-A|curl|Mozilla\/5\.0)$/;
+const CURL = /^(-sSL?|--fail|--compressed|--proto|--proto-redir|=https|--max-filesize|-m|\d{1,8}|-A|curl|Mozilla\/5\.0)$/;
 
 const same = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 

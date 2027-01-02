@@ -56,63 +56,40 @@
     };
   };
 
-  /* Claude writes changes to the board as a block at the end of its answer. They are carried out here. */
+  /* One question to an AI. With functions, agent.js carries out what the AI writes at the end of its answer.
+     o.own: one of your own models. o.via(text): another program that answers, such as ChatGPT. Otherwise Claude. */
   const streams = new Map();
   b.on('claude:text', (id, t) => streams.get(id)?.(t));
-  const OPEN = '<board>';
-  const visible = (t) => {
-    const i = t.indexOf(OPEN);
-    if (i >= 0) return t.slice(0, i).trimEnd();
-    for (let n = OPEN.length - 1; n > 0; n--) if (t.endsWith(OPEN.slice(0, n))) return t.slice(0, -n);
-    return t;
-  };
   const sample = async (input, o = {}) => {
-    const tools = o.tools || [];
-    let text = typeof input === 'string' ? input : input[0].content;
-    if (tools.length)
-      text += `\n\nYOUR FUNCTIONS FOR THE BOARD:\n${tools.map((w) => `- ${w.name}: ${w.description} Input: ${JSON.stringify(w.inputSchema)}`).join('\n')}\nIf you want to use a function, first write your answer and then, at the very end, a block in exactly this form, with nothing after it:\n${OPEN}[{"name":"add_tool","input":{"name":"…"}}]</board>\nThe functions run one after the other. Leave the block out if nothing changes. Do not mention the block.`;
-    if (Array.isArray(input) && input.length > 1)
-      text += '\n\nCONVERSATION (answer the user\'s last message):\n' + input.slice(1).map((m) => (m.role === 'user' ? 'User: ' : 'You: ') + m.content).join('\n\n');
-    const id = newId();
+    const turns = Array.isArray(input) ? input : [{ role: 'user', content: input }];
+    const talk = turns.length > 1 ? '\n\nCONVERSATION (answer the user\'s last message):\n' + turns.slice(1).map((m) => (m.role === 'user' ? 'User: ' : 'You: ') + m.content).join('\n\n') : '';
     let live = '';
-    streams.set(id, (t) => {
-      live = visible(t);
-      o.onText?.({ text: live, delta: '' });
-    });
-    const stop = () => b.call('claude:stop', id);
-    if (o.signal?.aborted) throw Object.assign(Error('cancelled'), { code: 'cancelled' });
-    o.signal?.addEventListener('abort', stop, { once: true });
-    try {
-      const r = await call('claude:ask', id, text, { model: o.model, effort: o.effort });
-      let answer = tools.length ? visible(r.text) : r.text;
-      const block = tools.length && r.text.match(/<board>([\s\S]*?)(<\/board>|$)/);
-      if (block) {
-        const failed = [];
-        let calls = [];
-        try {
-          calls = JSON.parse(block[1].trim());
-        } catch {
-          failed.push('The change to the board was incomplete.');
-        }
-        for (const x of [].concat(calls).slice(0, 40)) {
-          try {
-            const w = tools.find((w) => w.name === x?.name);
-            if (!w) throw Error('Unknown function');
-            await w.execute(x.input || {});
-          } catch (e) {
-            failed.push(e.message);
-          }
-        }
-        if (failed.length) answer += `\n\nNot everything worked: ${failed.join('; ')}`;
-        answer = answer.trim() || 'Done.';
+    const ask = async (text, onText) => {
+      if (o.signal?.aborted) throw Object.assign(Error('cancelled'), { code: 'cancelled' });
+      if (o.via) return { text: await o.via(text), model: o.model };
+      const id = newId();
+      const stop = () => b.call('claude:stop', id);
+      streams.set(id, (t) => onText?.(t));
+      o.signal?.addEventListener('abort', stop, { once: true });
+      try {
+        return o.own ? await call('llm:ask', id, o.own.provider, o.own.model, [{ role: 'user', content: text }]) : await call('claude:ask', id, text, { model: o.model, effort: o.effort });
+      } finally {
+        streams.delete(id);
+        o.signal?.removeEventListener('abort', stop);
       }
-      return { text: answer, truncated: false, modelApplied: r.model?.startsWith(o.model) ? o.model : r.model || o.model };
+    };
+    try {
+      const r = await window.agent.run({
+        ask, text: turns[0].content, talk, tools: o.tools, signal: o.signal,
+        onText: (t, isStatus) => {
+          live = isStatus ? '' : t;
+          o.onText?.({ text: t, delta: '' });
+        },
+      });
+      return { text: r.text, truncated: false, modelApplied: o.own || o.via || r.model?.startsWith(o.model) ? o.model : r.model || o.model };
     } catch (e) {
       if (e.code === 'cancelled' && live) e.text = live;
       throw e;
-    } finally {
-      streams.delete(id);
-      o.signal?.removeEventListener('abort', stop);
     }
   };
   sample.limits = async () => ({ tools: true });
@@ -136,6 +113,8 @@
     openUpdate: () => call('update:open'),
     claudeLogin: () => call('claude:login'),
     claudeStatus: () => call('claude:status'),
+    /* Your own providers: the key goes in and never comes back out */
+    llm: { list: () => call('llm:list'), save: (p) => call('llm:save', p), delete: (id) => call('llm:delete', id), models: (p) => call('llm:models', p), local: () => call('llm:local') },
     confirm: (text, button) => call('dialog:confirm', text, button),
     /* menu([['Text', action, enabled?], '-', …]) opens a native context menu */
     async menu(items) {

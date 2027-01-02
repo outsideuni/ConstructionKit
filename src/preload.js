@@ -3,7 +3,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 const CALLS = ['store:list', 'store:set', 'store:delete', 'proc:start', 'proc:stdin', 'proc:kill', 'fs:mkdir', 'fs:write', 'fs:rm', 'fs:readdir', 'fs:read', 'tool:startable', 'tool:start', 'build:start', 'preview:open', 'update:open',
-  'os:home', 'os:pc', 'shell:show', 'shell:open', 'claude:ask', 'claude:stop', 'claude:login', 'claude:status', 'menu:popup', 'dialog:confirm', 'clip:image', 'clip:text', 'app:ready'];
+  'os:home', 'os:pc', 'shell:show', 'shell:open', 'claude:ask', 'claude:stop', 'claude:login', 'claude:status', 'llm:list', 'llm:save', 'llm:delete', 'llm:models', 'llm:local', 'llm:ask', 'menu:popup', 'dialog:confirm', 'clip:image', 'clip:text', 'app:ready'];
 const EVENTS = ['store:changed', 'proc:event', 'claude:text', 'app:command', 'app:update'];
 
 contextBridge.exposeInMainWorld('bridge', {

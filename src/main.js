@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ClipboardItem, Menu, clipboard, dialog, ipcMain, net, session, shell } = require('electron');
+const { app, BrowserWindow, ClipboardItem, Menu, clipboard, dialog, ipcMain, net, safeStorage, session, shell } = require('electron');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -8,6 +8,8 @@ const { spawn, execFile } = require('node:child_process');
 const { Store } = require('./store');
 const rules = require('./rules');
 const claude = require('./claude');
+const llm = require('./llm');
+const { Providers } = require('./providers');
 const launch = require('./launch');
 const build = require('./build');
 const preview = require('./preview');
@@ -26,6 +28,7 @@ const PROGRAM = { 'powershell.exe': path.join(SYS32, 'WindowsPowerShell', 'v1.0'
 
 let win = null;
 let store = null;
+let providers = null;
 const running = new Map();
 const questions = new Map();
 const notify = (name, ...a) => {
@@ -175,6 +178,30 @@ service('claude:stop', (id) => questions.get(id)?.abort());
 service('claude:login', () => claude.signIn());
 service('claude:status', () => claude.isSignedIn());
 
+/* Your own models. The interface names a provider and never sees its key. */
+const web = (u, o) => net.fetch(u, o);
+service('llm:list', () => providers.list());
+service('llm:save', (p) => providers.save({ id: p?.id, name: p?.name, url: p?.url, key: p?.key, models: p?.models }));
+service('llm:delete', (id) => providers.delete(String(id)));
+service('llm:models', async (p) => {
+  const saved = p?.id ? await providers.get(String(p.id)) : null;
+  const key = typeof p?.key === 'string' && p.key.trim() ? p.key.trim() : saved && llm.sameHost(saved.url, llm.address(p.url)) ? saved.key : '';
+  return llm.models(p?.url, key, { fetch: web });
+});
+service('llm:local', () => llm.findLocal({ fetch: web }));
+service('llm:ask', async (id, provider, model, messages) => {
+  const p = await providers.get(String(provider));
+  if (!p.models.includes(model)) throw Object.assign(Error('no_model'), { code: 'no_model' });
+  const c = new AbortController();
+  questions.set(id, c);
+  try {
+    const list = [].concat(messages).slice(0, 40).map((m) => ({ role: m?.role === 'assistant' ? 'assistant' : m?.role === 'system' ? 'system' : 'user', content: String(m?.content ?? '') }));
+    return await llm.ask(list, { url: p.url, key: p.key, model, signal: c.signal, fetch: web, onText: (t) => notify('claude:text', id, t) });
+  } finally {
+    questions.delete(id);
+  }
+});
+
 /* Context menu: the interface sends labels and gets back the number of the chosen item. */
 service('menu:popup', (items) =>
   new Promise((ok) => {
@@ -236,7 +263,7 @@ function menuBar() {
   const r = (label, role, accelerator) => ({ label, role, accelerator, registerAccelerator: false });
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     { label: '&File', submenu: [
-      b('New project', 'new', 'Ctrl+N'), b('Add tool …', 'tool', 'Ctrl+T'), { type: 'separator' },
+      b('New project', 'new', 'Ctrl+N'), b('Add tool …', 'tool', 'Ctrl+T'), b('Your own AI models …', 'models'), { type: 'separator' },
       { label: 'Save backup …', click: saveBackup }, { label: 'Load backup …', click: restore },
       { label: 'Open the folder with my data', click: () => shell.openPath(DATA) }, { type: 'separator' },
       { label: 'Quit', role: 'quit', accelerator: 'Alt+F4', registerAccelerator: false }] },
@@ -376,6 +403,13 @@ else {
     session.defaultSession.setPermissionRequestHandler((_w, permission, ok) => ok(permission === 'clipboard-sanitized-write'));
     try {
       store = new Store(DATA);
+      providers = new Providers(path.join(app.getPath('userData'), 'providers.json'), {
+        lock: async (t) => {
+          if (!(await safeStorage.isAsyncEncryptionAvailable())) throw Object.assign(Error('This PC cannot store the key safely.'), { code: 'no_lock' });
+          return (await safeStorage.encryptStringAsync(t)).toString('base64');
+        },
+        unlock: async (t) => (await safeStorage.decryptStringAsync(Buffer.from(t, 'base64'))).result,
+      });
       const marker = path.join(DATA, 'initialized');
       const hasData = [...store.data.values()].some((m) => m.size) || store.broken.length > 0;
       installHelpers();
